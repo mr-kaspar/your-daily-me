@@ -42,6 +42,9 @@ jobs:
           pip install -r requirements.txt
           grep -q "phonon-31m" my/show.yaml && pip install ptts || true
 
+      - name: Generate procedural show cover
+        run: python3 icons/ydm_icon.py icon --palette dawn --modules news:1400,weather:125,watchlist:150 --bleed --size 3000 --png my/cover.png
+
       - name: Generate, render, and publish episode
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
