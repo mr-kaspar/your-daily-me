@@ -1,0 +1,61 @@
+show:
+  name: "The Morning Minute"
+  description: "A daily morning podcast covering politics, world news, Jacksonville, weather, and your watchlist."
+  listener: "you"
+  words: [1100, 2250]
+  open: "Good morning. It's {weekday}, {month} {day_ordinal}. This is {show_name}, made this morning, just for you."
+  sign_off: "That's {show_name}. Until next time."
+
+adapters:
+  writer:
+    name: cloud-api
+    provider: gemini
+    model: gemini-3.5-flash-lite
+    max_passes: 3
+  voice:
+    name: phonon-31m
+    voice: Juniper
+    music: intro_outro
+  publish:
+    name: gh-pages-rss
+    branch: gh-pages
+    keep_days: 21
+  schedule:
+    name: github-actions
+
+segments:
+  - use: news
+    words: [1000, 1800]
+    config:
+      max_items_per_feed: 5
+      lookback_hours: 24
+      feeds:
+        Politics:
+          - https://feeds.npr.org/1014/rss.xml
+        World News:
+          - https://feeds.bbci.co.uk/news/world/rss.xml
+        Jacksonville:
+          - https://www.firstcoastnews.com/feeds/syndication/rss/news
+          - https://jaxtoday.org/feed
+
+  - use: weather
+    words: [100, 150]
+    merge_with_previous: true
+    config:
+      location_name: "Jacksonville, Florida"
+      lat: 30.33
+      lon: -81.66
+      units: fahrenheit
+      timezone: America/New_York
+
+  - use: watchlist
+    optional: true
+    words: [0, 300]
+    config:
+      file: my/watchlist.md
+      lookback_hours: 48
+      feeds:
+        - https://www.rockpapershotgun.com/feed
+        - https://www.pcgamer.com/rss/
+        - https://reactormag.com/feed/
+        - https://deadline.com/feed/
